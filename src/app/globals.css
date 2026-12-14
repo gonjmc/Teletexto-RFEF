@@ -1,0 +1,617 @@
+:root {
+  --ttx-black: #000000;
+  --ttx-white: #ffffff;
+  --ttx-yellow: #ffff00;
+  --ttx-cyan: #00ffff;
+  --ttx-green: #00ff00;
+  --ttx-red: #ff0000;
+  --ttx-blue: #0000ff;
+  --ttx-magenta: #ff00ff;
+  --ttx-orange: #ff8c00;
+  --bezel-bg: #111214;
+  --bezel-border: #25272c;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  background: #070709;
+  color: var(--ttx-white);
+  font-family: var(--font-ttx-mono), 'Courier New', monospace;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Outer TV Bezel */
+.tv-stage {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 10px 24px;
+  gap: 12px;
+  background: radial-gradient(circle at 50% 20%, #15171c 0%, #060608 75%);
+}
+
+.tv-bezel {
+  width: 100%;
+  max-width: 860px;
+  background: linear-gradient(180deg, #1b1d22 0%, #101114 100%);
+  border: 2px solid #2c2f36;
+  border-radius: 10px;
+  padding: 12px 12px 10px;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Pure Teletexto 4:3 Screen */
+.ttx-screen {
+  position: relative;
+  background: var(--ttx-black);
+  color: var(--ttx-white);
+  width: 100%;
+  min-height: 590px;
+  padding: 10px 14px 10px;
+  border: 2px solid #050505;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-family: var(--font-ttx-mono), 'Courier New', monospace;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.24;
+  user-select: none;
+}
+
+/* Optional CRT scanlines & subtle phosphor glow */
+.ttx-screen.crt-on::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.24) 3px,
+    rgba(0, 0, 0, 0.24) 4px
+  );
+  z-index: 20;
+}
+
+.ttx-screen.crt-on {
+  text-shadow: 0 0 2px currentColor;
+}
+
+/* Top Teletexto Header (Antena 3 / TVE style) */
+.ttx-top-bar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: clamp(12px, 1.85vw, 17px);
+  line-height: 1.15;
+}
+
+.ttx-brand {
+  display: flex;
+  flex-direction: column;
+  color: var(--ttx-white);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.ttx-brand-sub {
+  color: var(--ttx-yellow);
+  font-size: 0.92em;
+}
+
+.ttx-center-meta {
+  text-align: center;
+  color: var(--ttx-white);
+  font-size: clamp(11px, 1.6vw, 15px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ttx-page-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  color: var(--ttx-white);
+  font-size: clamp(15px, 2.2vw, 21px);
+  line-height: 1.05;
+  min-width: 72px;
+}
+
+.ttx-page-input-indicator {
+  color: var(--ttx-yellow);
+  background: var(--ttx-blue);
+  padding: 0 6px;
+}
+
+.ttx-clock {
+  font-size: clamp(10px, 1.3vw, 12px);
+  color: var(--ttx-cyan);
+  letter-spacing: 0.04em;
+}
+
+/* Main Content Area */
+.ttx-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  font-size: clamp(12px, 1.9vw, 17.5px);
+}
+
+/* Double-height Teletexto text (Image 2: JORNADA 8 29/OCT/2006) */
+.ttx-double {
+  font-family: var(--font-ttx-double), var(--font-ttx-mono), monospace;
+  font-weight: 400;
+  font-size: clamp(28px, 4.8vw, 44px);
+  line-height: 0.92;
+  letter-spacing: 0.04em;
+  transform: scaleY(1.08);
+  transform-origin: center;
+}
+
+/* Classic Color Classes */
+.c-white { color: var(--ttx-white); }
+.c-yellow { color: var(--ttx-yellow); }
+.c-cyan { color: var(--ttx-cyan); }
+.c-green { color: var(--ttx-green); }
+.c-red { color: var(--ttx-red); }
+.c-blue { color: var(--ttx-blue); }
+.c-magenta { color: var(--ttx-magenta); }
+.c-black { color: var(--ttx-black); }
+.c-orange { color: var(--ttx-orange); }
+
+/* Solid Teletexto Bars */
+.bg-white { background: var(--ttx-white); }
+.bg-blue { background: var(--ttx-blue); }
+.bg-red { background: var(--ttx-red); }
+.bg-yellow { background: var(--ttx-yellow); }
+.bg-green { background: var(--ttx-green); }
+.bg-cyan { background: var(--ttx-cyan); }
+
+/* Blinking (Intermitente) */
+@keyframes ttxBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.12; }
+}
+
+.ttx-blink {
+  animation: ttxBlink 1s steps(1, end) infinite;
+}
+
+/* Standings Table (EXACT Image 1 style) */
+.ttx-standings-header {
+  display: grid;
+  grid-template-columns: 3.4ch minmax(0, 1fr) 3.4ch 3.1ch 3.1ch 3.1ch 3.1ch 3.4ch 3.4ch;
+  align-items: center;
+  background: var(--ttx-white);
+  color: var(--ttx-black);
+  padding: 2px 6px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.ttx-standings-title {
+  grid-column: 1 / 3;
+  color: var(--ttx-blue);
+  padding-left: 1.5ch;
+}
+
+.ttx-standings-row {
+  display: grid;
+  grid-template-columns: 3.4ch minmax(0, 1fr) 3.4ch 3.1ch 3.1ch 3.1ch 3.1ch 3.4ch 3.4ch;
+  align-items: center;
+  padding: 1px 6px;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.ttx-standings-row:hover {
+  background: #0000aa;
+}
+
+.ttx-num {
+  text-align: right;
+}
+
+.ttx-pos {
+  text-align: right;
+  padding-right: 0.6ch;
+}
+
+.ttx-team-cell {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-right: 6px;
+}
+
+/* Results Page (EXACT Image 2 style) */
+.ttx-jornada-banner {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 24px;
+  padding: 4px 0 8px;
+}
+
+.ttx-results-header {
+  display: flex;
+  justify-content: space-between;
+  background: var(--ttx-blue);
+  color: var(--ttx-white);
+  padding: 2px 14px;
+  margin-bottom: 10px;
+}
+
+.ttx-results-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 12px;
+}
+
+.ttx-match-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 2.5ch 2.5ch 6ch;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.ttx-match-row:hover {
+  background: #0000aa;
+}
+
+.ttx-score-cell {
+  text-align: center;
+  font-weight: 700;
+}
+
+.ttx-status-cell {
+  text-align: right;
+}
+
+/* Classic Bottom Info Strips (Image 2 style) */
+.ttx-info-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2px 10px;
+  font-size: clamp(11px, 1.7vw, 15.5px);
+}
+
+.ttx-strip-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  border: none;
+  padding: 2px 10px;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.ttx-strip-link:hover {
+  filter: brightness(1.2);
+}
+
+/* Dotted Leaders (classic Teletext index) */
+.ttx-index-row {
+  display: flex;
+  align-items: baseline;
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 4px 6px;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  gap: 8px;
+}
+
+.ttx-index-row:hover {
+  background: #0000aa;
+}
+
+.ttx-dots {
+  flex: 1;
+  border-bottom: 2px dotted currentColor;
+  opacity: 0.65;
+  transform: translateY(-4px);
+}
+
+/* Fastext & Nav Footer (EXACT Image 1 style) */
+.ttx-footer {
+  margin-top: 8px;
+  padding-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ttx-fastext {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  text-align: center;
+  font-size: clamp(11px, 1.75vw, 16px);
+}
+
+.ttx-fastext-btn {
+  background: transparent;
+  border: none;
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  padding: 3px 2px;
+  text-transform: uppercase;
+}
+
+.ttx-fastext-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.ttx-nav-arrows {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--ttx-orange);
+  font-size: clamp(11px, 1.55vw, 14.5px);
+  padding: 0 4px;
+}
+
+.ttx-subpages-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ttx-orange);
+  font-size: clamp(11px, 1.5vw, 14px);
+  padding: 0 4px;
+}
+
+.ttx-arrow-btn {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 4px;
+}
+
+.ttx-arrow-btn:hover {
+  background: rgba(255, 140, 0, 0.18);
+}
+
+.ttx-arrow-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Bezel Bottom Controls & Compact Remote */
+.bezel-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 2px 4px 0;
+  font-size: 12px;
+  color: #9aa0ab;
+}
+
+.bezel-led-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bezel-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px #22c55e;
+}
+
+.bezel-led.loading {
+  background: #facc15;
+  box-shadow: 0 0 8px #facc15;
+}
+
+.bezel-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.bezel-btn {
+  background: #20232a;
+  color: #e4e7ec;
+  border: 1px solid #353944;
+  border-radius: 4px;
+  padding: 4px 9px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bezel-btn:hover {
+  background: #2c313b;
+  color: #ffffff;
+}
+
+.bezel-btn.active {
+  border-color: #00ffff;
+  color: #00ffff;
+}
+
+/* Optional TV Remote Keypad Bar */
+.remote-bar {
+  width: 100%;
+  max-width: 860px;
+  background: #14161a;
+  border: 1px solid #262930;
+  border-radius: 8px;
+  padding: 8px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.remote-digits {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.remote-key {
+  background: #23262e;
+  color: #f3f4f6;
+  border: 1px solid #3a3f4b;
+  border-radius: 4px;
+  min-width: 30px;
+  height: 28px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.remote-key:hover {
+  background: #333845;
+}
+
+.remote-fastext-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.fastext-pill {
+  width: 28px;
+  height: 16px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+}
+
+.fastext-pill:hover {
+  transform: scale(1.08);
+}
+
+/* Form Badges (G / E / P) */
+.form-badge {
+  display: inline-block;
+  width: 1.8ch;
+  text-align: center;
+  margin-right: 3px;
+  font-weight: 700;
+}
+
+.form-G { background: var(--ttx-green); color: var(--ttx-black); }
+.form-E { background: var(--ttx-yellow); color: var(--ttx-black); }
+.form-P { background: var(--ttx-red); color: var(--ttx-white); }
+
+@media (max-width: 640px) {
+  .tv-stage {
+    padding: calc(6px + env(safe-area-inset-top)) 4px calc(14px + env(safe-area-inset-bottom));
+    justify-content: flex-start;
+    background: #000000;
+  }
+
+  .tv-bezel {
+    padding: 4px;
+    border-radius: 4px;
+    border-width: 1px;
+  }
+
+  .ttx-screen {
+    padding: 8px 6px;
+    min-height: calc(100dvh - 88px);
+    letter-spacing: 0.01em;
+  }
+
+  .ttx-body {
+    font-size: clamp(11px, 3.1vw, 14px);
+  }
+
+  .ttx-double {
+    font-size: clamp(24px, 7vw, 34px);
+  }
+
+  .ttx-standings-header,
+  .ttx-standings-row {
+    grid-template-columns: 3ch minmax(0, 1fr) 2.7ch 2.3ch 2.3ch 2.3ch 2.3ch 2.7ch 2.7ch;
+    padding: 3px 2px;
+  }
+
+  .ttx-match-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 2ch 2ch 5ch;
+    gap: 3px;
+    padding: 6px 3px;
+  }
+
+  .ttx-fastext-btn {
+    padding: 8px 2px;
+    font-size: clamp(11px, 3.2vw, 14px);
+  }
+
+  .ttx-arrow-btn {
+    padding: 5px 4px;
+  }
+
+  .ttx-jornada-banner {
+    gap: 10px;
+  }
+
+  .bezel-bottom {
+    font-size: 11px;
+  }
+
+  .remote-key {
+    min-width: 32px;
+    height: 34px;
+  }
+}
