@@ -94,16 +94,19 @@ jobs:
 
       # -----------------------------------------------------------------------
       # Security Gate 2: Trivy Container Scan (blocks on fixable CRITICAL)
+      # Uses official aquasec/trivy image directly (avoids mutable action tags)
       # -----------------------------------------------------------------------
       - name: Security Gate — Trivy vulnerability scan
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: 'teletexto-rfef10:scan'
-          format: 'table'
-          exit-code: '1'
-          ignore-unfixed: true
-          vuln-type: 'os,library'
-          severity: 'CRITICAL'
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:latest image \
+            --format table \
+            --exit-code 1 \
+            --ignore-unfixed \
+            --vuln-type os,library \
+            --severity CRITICAL \
+            teletexto-rfef10:scan
 
       # -----------------------------------------------------------------------
       # Publish validated image to GitHub Container Registry (ghcr.io)
