@@ -126,12 +126,15 @@ jobs:
       # Free Continuous Deployment: Render Deploy Hook (optional)
       # -----------------------------------------------------------------------
       - name: Trigger Render deployment (if configured)
-        if: ${{ secrets.RENDER_DEPLOY_HOOK_URL != '' }}
         env:
           RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
         run: |
-          curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
-          echo "Render deploy hook triggered successfully."
+          if [ -n "$RENDER_DEPLOY_HOOK_URL" ]; then
+            curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
+            echo "Render deploy hook triggered successfully."
+          else
+            echo "RENDER_DEPLOY_HOOK_URL no configurado; omitiendo despliegue en Render."
+          fi
 
       # -----------------------------------------------------------------------
       # Alternative Deployment (Commented): Linux VPS / Oracle Cloud Always Free via SSH
