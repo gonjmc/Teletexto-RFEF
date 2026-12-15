@@ -22,9 +22,13 @@ RUN --mount=type=secret,id=goalapi_key,required=true \
 # -----------------------------------------------------------------------------
 # Stage 2: Hardened static runner (non-root nginx-unprivileged on port 8080)
 # -----------------------------------------------------------------------------
-FROM nginxinc/nginx-unprivileged:1.27-alpine AS runner
+FROM nginxinc/nginx-unprivileged:alpine AS runner
 
-# Remove default site config and apply our hardened read-only-compatible nginx.conf
+# Apply latest Alpine OS security patches (e.g. OpenSSL, brotli), then drop back to non-root UID 101
+USER root
+RUN apk upgrade --no-cache && rm -rf /var/cache/apk/*
+
+# Apply our hardened read-only-compatible nginx.conf and copy only static output
 COPY nginx.conf /etc/nginx/nginx.conf
 COPY --from=builder --chown=101:101 /app/out /usr/share/nginx/html
 
