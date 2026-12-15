@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { FixtureItem, Group10Payload } from '@/lib/types';
-import { formatLiveClock, isRoundProvisional } from '@/lib/teletext-format';
+import type { FixtureItem, Group10Payload, MatchEventItem } from '@/lib/types';
+import { formatLiveClock, getMadridDateTime, isRoundProvisional } from '@/lib/teletext-format';
 import { Page100Index } from './pages/Page100Index';
 import { Page201Results } from './pages/Page201Results';
 import { Page202Standings } from './pages/Page202Standings';
@@ -14,14 +14,15 @@ import { PageTeamDetail } from './pages/PageTeamDetail';
 
 interface Props {
   initialData: Group10Payload | null;
+  initialEventsByMatch: Record<string, MatchEventItem[]>;
   initialError: string | null;
 }
 
 const MAIN_PAGES = [100, 201, 202, 203, 204, 205];
 
-export function TeletextoApp({ initialData, initialError }: Props) {
-  const [data, setData] = useState<Group10Payload | null>(initialData);
-  const [error, setError] = useState<string | null>(initialError);
+export function TeletextoApp({ initialData, initialEventsByMatch, initialError }: Props) {
+  const data = initialData;
+  const error = initialError;
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const [page, setPage] = useState<number>(201);
@@ -64,40 +65,18 @@ export function TeletextoApp({ initialData, initialError }: Props) {
     window.history.replaceState(null, '', url.toString());
   }, [page]);
 
-  const fetchLatest = useCallback(async (mode: 'none' | 'light' | 'full' = 'none') => {
+  const reloadStaticPage = useCallback(() => {
     setIsRefreshing(true);
-    try {
-      const qs = mode === 'none' ? '' : `?refresh=${mode}`;
-      const res = await fetch(`/api/group10${qs}`, {
-        cache: 'no-store',
-      });
-      const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json?.error || `HTTP ${res.status}`);
-      }
-      const next = json as Group10Payload;
-      setData(next);
-      setError(null);
-      if (mode !== 'none') {
-        setResultsRound((prev) => prev || next.currentRound);
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error actualizando datos');
-    } finally {
-      setIsRefreshing(false);
-    }
+    window.location.reload();
   }, []);
 
-  // Auto-refresh every 2 min ONLY on live/results pages AND only when tab is visible
-  useEffect(() => {
-    if (page !== 201 && page !== 204) return;
-    const id = setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        fetchLatest('none');
-      }
-    }, 120000);
-    return () => clearInterval(id);
-  }, [page, fetchLatest]);
+  const builtAtLabel = useMemo(() => {
+    if (!data?.fetchedAt) return '';
+    const m = getMadridDateTime(data.fetchedAt, '', '');
+    if (!m.isoDate) return '';
+    const [, mm, dd] = m.isoDate.split('-');
+    return `${dd}/${mm} ${m.time}`;
+  }, [data?.fetchedAt]);
 
   const goToPage = useCallback(
     (targetPage: number) => {
@@ -311,9 +290,9 @@ export function TeletextoApp({ initialData, initialError }: Props) {
             type="button"
             className="ttx-strip-link bg-blue c-yellow"
             style={{ marginTop: '20px', justifyContent: 'center' }}
-            onClick={() => fetchLatest('light')}
+            onClick={reloadStaticPage}
           >
-            REINTENTAR CONEXIÓN
+            RECARGAR PÁGINA
           </button>
         </div>
       );
@@ -356,7 +335,7 @@ export function TeletextoApp({ initialData, initialError }: Props) {
         <Page204Live
           data={data}
           onSelectMatch={openMatch}
-          onRefresh={() => fetchLatest('light')}
+          onRefresh={reloadStaticPage}
           isRefreshing={isRefreshing}
         />
       );
@@ -365,9 +344,16 @@ export function TeletextoApp({ initialData, initialError }: Props) {
       return <Page205Stats data={data} onOpenTeam={openTeam} />;
     }
     if (page >= 211 && page <= 219 && activeFixture) {
+      const hasPreloadedEvents = Object.prototype.hasOwnProperty.call(
+        initialEventsByMatch,
+        activeFixture.id
+      );
       return (
         <PageMatchDetail
           fixture={activeFixture}
+          events={initialEventsByMatch[activeFixture.id] ?? []}
+          hasPreloadedEvents={hasPreloadedEvents}
+          currentRound={data.currentRound}
           isProvisional={isRoundProvisional(activeFixture.round, data.fixtures)}
           onBackToRound={() => goToPage(201)}
           onOpenTeam={openTeam}
@@ -550,8 +536,7 @@ export function TeletextoApp({ initialData, initialError }: Props) {
             <span className={`bezel-led ${isRefreshing ? 'loading' : ''}`} />
             <span>
               TELETEXTO RFEF10 · Temp. {data?.season ?? '2026/2027'}
-              {data ? ` · ${data.source === 'cache' ? 'Caché (0 req)' : 'API Live'}` : ''}
-              {data?.rateLimitRemaining != null ? ` · Cuota: ${data.rateLimitRemaining}/1000` : ''}
+              {builtAtLabel ? ` · Act. ${builtAtLabel} (ESP)` : ''}
             </span>
           </div>
 
@@ -573,11 +558,11 @@ export function TeletextoApp({ initialData, initialError }: Props) {
             <button
               type="button"
               className="bezel-btn"
-              onClick={() => fetchLatest('light')}
+              onClick={reloadStaticPage}
               disabled={isRefreshing}
-              title="Refresco ligero (1-2 peticiones API)"
+              title="Recargar última edición publicada"
             >
-              {isRefreshing ? 'ACTUALIZANDO...' : 'ACTUALIZAR'}
+              {isRefreshing ? 'CARGANDO...' : 'RECARGAR'}
             </button>
           </div>
         </div>

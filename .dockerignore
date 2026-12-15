@@ -1,0 +1,24 @@
+# Version control & CI
+.git
+.gitignore
+.github
+
+# Dependencies & build artifacts
+node_modules
+.next
+out
+.cache
+*.tsbuildinfo
+next-env.d.ts
+
+# Local secrets (NEVER bake into Docker build context)
+.env
+.env.*
+!.env.example
+
+# Dev scripts, docs & OS junk
+scripts
+*.md
+npm-debug.log*
+.DS_Store
+Thumbs.db

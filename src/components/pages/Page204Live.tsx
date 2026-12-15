@@ -72,7 +72,7 @@ export function Page204Live({ data, onSelectMatch, onRefresh, isRefreshing }: Pr
           >
             <div className="c-yellow">SIN PARTIDOS EN JUEGO EN ESTE MOMENTO</div>
             <div style={{ fontSize: '0.86em', marginTop: '4px' }}>
-              ACTUALIZACIÓN AUTOMÁTICA CADA 60 SEGUNDOS
+              ACTUALIZACIÓN AUTOMÁTICA EN HORARIO DE JORNADA
             </div>
           </div>
 

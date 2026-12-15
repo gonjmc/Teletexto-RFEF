@@ -91,11 +91,23 @@ function writeCache<T>(key: string, data: T) {
 }
 
 function getApiKey(): string {
-  const key = process.env.GOAL_API_KEY?.trim();
-  if (!key) {
-    throw new Error('Falta GOAL_API_KEY en .env.local');
+  const fromEnv = (process.env.GOALAPI_KEY || process.env.GOAL_API_KEY || '').trim();
+  if (fromEnv) return fromEnv;
+
+  // Support Docker BuildKit secret mounted at /run/secrets/goalapi_key (never persisted in image layers)
+  const secretPaths = ['/run/secrets/goalapi_key', '/run/secrets/GOALAPI_KEY'];
+  for (const sp of secretPaths) {
+    try {
+      if (fs.existsSync(sp)) {
+        const val = fs.readFileSync(sp, 'utf8').trim();
+        if (val) return val;
+      }
+    } catch {
+      // ignore unreadable path
+    }
   }
-  return key;
+
+  throw new Error('Falta GOALAPI_KEY / GOAL_API_KEY en el entorno de compilación o en /run/secrets/goalapi_key');
 }
 
 async function apiGet<T>(
@@ -547,6 +559,34 @@ interface RawEvent {
   card?: string | null;
   homeFault?: string | null;
   awayFault?: string | null;
+}
+
+export async function getRoundEventsMap(
+  fixtures: FixtureItem[],
+  round: number
+): Promise<Record<string, MatchEventItem[]>> {
+  const targetFixtures = fixtures.filter(
+    (f) => f.round === round && (f.status === 'FINISHED' || f.isLive)
+  );
+  const eventsByMatch: Record<string, MatchEventItem[]> = {};
+  const BATCH_SIZE = 5;
+
+  for (let i = 0; i < targetFixtures.length; i += BATCH_SIZE) {
+    const batch = targetFixtures.slice(i, i + BATCH_SIZE);
+    const results = await Promise.allSettled(
+      batch.map((fx) => getMatchEvents(fx.id, fx.status === 'FINISHED', false))
+    );
+    results.forEach((res, idx) => {
+      const fx = batch[idx];
+      if (res.status === 'fulfilled') {
+        eventsByMatch[fx.id] = res.value.events;
+      } else {
+        eventsByMatch[fx.id] = [];
+      }
+    });
+  }
+
+  return eventsByMatch;
 }
 
 export async function getMatchEvents(

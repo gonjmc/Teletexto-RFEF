@@ -1,0 +1,156 @@
+name: DevSecOps Build, Scan & Deploy
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+  schedule:
+    # Tercera RFEF Grupo 10 match windows (UTC):
+    # Saturdays 15:00-20:30 CET -> 14:00-19:30 UTC (every 30 min)
+    - cron: '*/30 14-19 * * 6'
+    # Sundays 11:00-19:30 CET -> 10:00-18:30 UTC (every 30 min)
+    - cron: '*/30 10-18 * * 0'
+    # Weekdays (Mon-Fri): 2 light syncs/day (13:30 & 22:30 CET) for holiday rounds,
+    # midweek postponed matches, and newly confirmed weekend kickoff times (~56 req/day)
+    - cron: '30 12,21 * * 1-5'
+
+concurrency:
+  group: devsecops-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  build-scan-deploy:
+    name: Audit, Hardened Build, Trivy Gate & Publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      security-events: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      # -----------------------------------------------------------------------
+      # Security Gate 1: Dependency Vulnerability Audit
+      # -----------------------------------------------------------------------
+      - name: Install dependencies (clean)
+        run: npm ci --no-audit --no-fund
+
+      - name: Security Gate — npm audit (high/critical)
+        run: npm audit --audit-level=high
+
+      # -----------------------------------------------------------------------
+      # Validate required build secret before invoking Docker
+      # -----------------------------------------------------------------------
+      - name: Check GOALAPI_KEY secret
+        env:
+          GOALAPI_KEY: ${{ secrets.GOALAPI_KEY }}
+        run: |
+          if [ -z "$GOALAPI_KEY" ]; then
+            echo "::error::Falta configurar el secreto GOALAPI_KEY en Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Compute lowercase image name
+        id: meta
+        run: |
+          IMAGE_NAME="${REGISTRY}/${GITHUB_REPOSITORY,,}"
+          SHORT_SHA="${GITHUB_SHA::7}"
+          echo "image=${IMAGE_NAME}" >> "$GITHUB_OUTPUT"
+          echo "sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+
+      # -----------------------------------------------------------------------
+      # Build hardened multi-stage image using BuildKit secret (never baked in)
+      # -----------------------------------------------------------------------
+      - name: Build Docker image (local for Trivy scan)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: false
+          load: true
+          tags: teletexto-rfef10:scan
+          secrets: |
+            goalapi_key=${{ secrets.GOALAPI_KEY }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # -----------------------------------------------------------------------
+      # Security Gate 2: Trivy Container Scan (blocks on fixable CRITICAL)
+      # -----------------------------------------------------------------------
+      - name: Security Gate — Trivy vulnerability scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: 'teletexto-rfef10:scan'
+          format: 'table'
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL'
+
+      # -----------------------------------------------------------------------
+      # Publish validated image to GitHub Container Registry (ghcr.io)
+      # -----------------------------------------------------------------------
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push validated image to GHCR
+        run: |
+          docker tag teletexto-rfef10:scan "${{ steps.meta.outputs.image }}:latest"
+          docker tag teletexto-rfef10:scan "${{ steps.meta.outputs.image }}:sha-${{ steps.meta.outputs.sha }}"
+          docker push "${{ steps.meta.outputs.image }}:latest"
+          docker push "${{ steps.meta.outputs.image }}:sha-${{ steps.meta.outputs.sha }}"
+
+      # -----------------------------------------------------------------------
+      # Free Continuous Deployment: Render Deploy Hook (optional)
+      # -----------------------------------------------------------------------
+      - name: Trigger Render deployment (if configured)
+        if: ${{ secrets.RENDER_DEPLOY_HOOK_URL != '' }}
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
+          echo "Render deploy hook triggered successfully."
+
+      # -----------------------------------------------------------------------
+      # Alternative Deployment (Commented): Linux VPS / Oracle Cloud Always Free via SSH
+      # -----------------------------------------------------------------------
+      # - name: Deploy to Linux VPS via SSH
+      #   if: ${{ secrets.VPS_HOST != '' && secrets.VPS_SSH_KEY != '' }}
+      #   uses: appleboy/ssh-action@v1.2.0
+      #   with:
+      #     host: ${{ secrets.VPS_HOST }}
+      #     username: ${{ secrets.VPS_USER }}
+      #     key: ${{ secrets.VPS_SSH_KEY }}
+      #     script: |
+      #       docker pull ${{ steps.meta.outputs.image }}:latest
+      #       docker stop teletexto-rfef10 || true
+      #       docker rm teletexto-rfef10 || true
+      #       docker run -d --name teletexto-rfef10 --restart unless-stopped \
+      #         -p 8080:8080 \
+      #         --read-only \
+      #         --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+      #         --cap-drop=ALL \
+      #         --security-opt=no-new-privileges:true \
+      #         ${{ steps.meta.outputs.image }}:latest
