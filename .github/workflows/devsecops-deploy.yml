@@ -82,7 +82,7 @@ jobs:
       # Build hardened multi-stage image using BuildKit secret (never baked in)
       # -----------------------------------------------------------------------
       - name: Build Docker image (local for Trivy scan)
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: ./Dockerfile
