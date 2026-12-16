@@ -7,10 +7,12 @@ out/
 next-env.d.ts
 *.tsbuildinfo
 
-# Local env files (API keys)
+# Local env files & private keys
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+*.pem
+*.key
 
 # Debug & OS
 npm-debug.log*

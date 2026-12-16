@@ -120,6 +120,7 @@ async function apiGet<T>(
       Authorization: `Bearer ${getApiKey()}`,
       Accept: 'application/json',
     },
+    signal: AbortSignal.timeout(15_000),
     ...(useNoStore
       ? { cache: 'no-store' as const }
       : { next: { revalidate: options!.revalidateSeconds! } }),
@@ -595,6 +596,9 @@ export async function getMatchEvents(
   forceRefresh = false
 ): Promise<MatchEventsPayload> {
   const safeId = fixtureId.replace(/[^a-zA-Z0-9_-]/g, '');
+  if (!safeId) {
+    throw new Error('Invalid fixtureId');
+  }
   const cacheKey = `rfef10-events-${safeId}`;
   const ttl = isFinished ? FINISHED_EVENTS_TTL_MS : LIVE_TTL_MS;
 

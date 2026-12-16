@@ -54,7 +54,7 @@ docker run --rm -d \
   teletexto-rfef10:local
 ```
 
-Abre en tu navegador **`http://IP_DE_TU_SERVIDOR:8080`** (por ejemplo `http://192.168.1.102:8080`).
+Abre en tu navegador **`http://<TU_IP_LOCAL>:8080`** (o `http://localhost:8080` en local).
 
 ### 2.4 Verificar el bastión HTTP y estado de salud
 
@@ -82,7 +82,9 @@ docker stop teletexto-rfef10
    - Build Docker con BuildKit secret
    - Escaneo **Trivy** (bloquea si hay vulnerabilidades `CRITICAL` con parche)
    - Publicación en `ghcr.io/<tu-usuario>/teletexto-rfef:latest`
-2. En GitHub → pestaña **Packages** del repositorio, marca el paquete como **Public** *(para que Render Plan Free pueda descargarlo sin credenciales)*. La imagen contiene **solo archivos estáticos públicos** (sin API keys).
+2. **Visibilidad del paquete en GHCR (dos opciones):**
+   - **Recomendada (principio de mínimo privilegio — servidor propio / VPS):** mantén el paquete **Privado** y autentica tu servidor con un token de GitHub que tenga **únicamente el permiso `read:packages`** (`echo '<TOKEN>' | docker login ghcr.io -u <tu-usuario> --password-stdin`).
+   - **Alternativa (Render Plan Free sin credenciales de registro):** marca el paquete como **Public** en *Packages → Package settings*. La imagen contiene **solo archivos estáticos públicos** (sin API keys ni código fuente).
 3. En [Render](https://render.com) → **New → Web Service → Existing Image**:
    - **Image URL:** `ghcr.io/<tu-usuario>/teletexto-rfef:latest`
    - **Instance Type:** `Free`

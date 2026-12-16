@@ -28,9 +28,10 @@ FROM nginxinc/nginx-unprivileged:alpine AS runner
 USER root
 RUN apk upgrade --no-cache && rm -rf /var/cache/apk/*
 
-# Apply our hardened read-only-compatible nginx.conf and copy only static output
+# Apply our hardened read-only-compatible nginx configs and copy static output as root:root (read-only for UID 101)
 COPY nginx.conf /etc/nginx/nginx.conf
-COPY --from=builder --chown=101:101 /app/out /usr/share/nginx/html
+COPY nginx_security_headers.conf /etc/nginx/security_headers.conf
+COPY --from=builder /app/out /usr/share/nginx/html
 
 EXPOSE 8080
 

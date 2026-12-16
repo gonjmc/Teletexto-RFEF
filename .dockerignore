@@ -14,9 +14,12 @@ next-env.d.ts
 # Local secrets (NEVER bake into Docker build context)
 .env
 .env.*
-!.env.example
 
-# Dev scripts, docs & OS junk
+# Dev scripts, Docker/IDE metadata, docs & OS junk
+Dockerfile*
+docker-compose*.yml
+.vscode
+.idea
 scripts
 *.md
 npm-debug.log*

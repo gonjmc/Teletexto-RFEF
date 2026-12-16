@@ -29,14 +29,16 @@ jobs:
   build-scan-deploy:
     name: Audit, Hardened Build, Trivy Gate & Publish
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       packages: write
-      security-events: write
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
@@ -93,19 +95,19 @@ jobs:
           cache-to: type=gha,mode=max
 
       # -----------------------------------------------------------------------
-      # Security Gate 2: Trivy Container Scan (blocks on fixable CRITICAL)
-      # Uses official aquasec/trivy image directly (avoids mutable action tags)
+      # Security Gate 2: Trivy Container Scan (blocks on fixable HIGH/CRITICAL)
+      # Uses pinned official aquasec/trivy image (avoids mutable :latest tags)
       # -----------------------------------------------------------------------
       - name: Security Gate — Trivy vulnerability scan
         run: |
           docker run --rm \
             -v /var/run/docker.sock:/var/run/docker.sock \
-            aquasec/trivy:latest image \
+            aquasec/trivy:0.77.0 image \
             --format table \
             --exit-code 1 \
             --ignore-unfixed \
             --vuln-type os,library \
-            --severity CRITICAL \
+            --severity HIGH,CRITICAL \
             teletexto-rfef10:scan
 
       # -----------------------------------------------------------------------
@@ -138,25 +140,3 @@ jobs:
           else
             echo "RENDER_DEPLOY_HOOK_URL no configurado; omitiendo despliegue en Render."
           fi
-
-      # -----------------------------------------------------------------------
-      # Alternative Deployment (Commented): Linux VPS / Oracle Cloud Always Free via SSH
-      # -----------------------------------------------------------------------
-      # - name: Deploy to Linux VPS via SSH
-      #   if: ${{ secrets.VPS_HOST != '' && secrets.VPS_SSH_KEY != '' }}
-      #   uses: appleboy/ssh-action@v1.2.0
-      #   with:
-      #     host: ${{ secrets.VPS_HOST }}
-      #     username: ${{ secrets.VPS_USER }}
-      #     key: ${{ secrets.VPS_SSH_KEY }}
-      #     script: |
-      #       docker pull ${{ steps.meta.outputs.image }}:latest
-      #       docker stop teletexto-rfef10 || true
-      #       docker rm teletexto-rfef10 || true
-      #       docker run -d --name teletexto-rfef10 --restart unless-stopped \
-      #         -p 8080:8080 \
-      #         --read-only \
-      #         --tmpfs /tmp:rw,noexec,nosuid,size=64m \
-      #         --cap-drop=ALL \
-      #         --security-opt=no-new-privileges:true \
-      #         ${{ steps.meta.outputs.image }}:latest
