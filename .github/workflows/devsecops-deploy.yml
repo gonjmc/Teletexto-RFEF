@@ -88,7 +88,10 @@ jobs:
           file: ./Dockerfile
           push: false
           load: true
+          pull: true
           tags: teletexto-rfef10:scan
+          build-args: |
+            OS_PATCH_CACHE_BUST=${{ github.run_id }}
           secrets: |
             goalapi_key=${{ secrets.GOALAPI_KEY }}
           cache-from: type=gha

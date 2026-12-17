@@ -24,9 +24,10 @@ RUN --mount=type=secret,id=goalapi_key,required=true \
 # -----------------------------------------------------------------------------
 FROM nginxinc/nginx-unprivileged:alpine AS runner
 
-# Apply latest Alpine OS security patches (e.g. OpenSSL, brotli), then drop back to non-root UID 101
+# Apply latest Alpine OS security patches (e.g. OpenSSL, brotli, busybox), then drop back to non-root UID 101
+ARG OS_PATCH_CACHE_BUST=1
 USER root
-RUN apk upgrade --no-cache && rm -rf /var/cache/apk/*
+RUN : "${OS_PATCH_CACHE_BUST}" && apk upgrade --no-cache && rm -rf /var/cache/apk/*
 
 # Apply our hardened read-only-compatible nginx configs and copy static output as root:root (read-only for UID 101)
 COPY nginx.conf /etc/nginx/nginx.conf
