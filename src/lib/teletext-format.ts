@@ -121,6 +121,49 @@ export function isRoundProvisional(round: number, fixtures: FixtureItem[]): bool
   return uniqueKickoffs.size === 1;
 }
 
+/**
+ * Determines per-fixture whether a match's kickoff is still an unconfirmed
+ * placeholder in GOAL API (e.g. default Sunday 17:00 Europe/Madrid).
+ *
+ * - If all matches in the round share 1 identical SCHEDULED kickoff -> true.
+ * - If a round is partially updated (some matches moved to confirmed slots,
+ *   while >= 7 SCHEDULED matches remain on the single dominant placeholder slot),
+ *   only the matches still on that placeholder slot return true (`PEND. / S/H`);
+ *   already-updated matches return false and display their confirmed kickoff.
+ */
+export function isFixtureProvisional(fixture: FixtureItem, fixtures: FixtureItem[]): boolean {
+  if (fixture.status !== 'SCHEDULED') return false;
+  if (!fixture.kickoffUtc && (!fixture.matchTime || fixture.matchTime === '--:--')) {
+    return true;
+  }
+
+  const roundFixtures = fixtures.filter((f) => f.round === fixture.round);
+  if (roundFixtures.length < 6) return false;
+  if (!roundFixtures.every((f) => f.status === 'SCHEDULED')) return false;
+
+  const slotCounts = new Map<string, number>();
+  for (const f of roundFixtures) {
+    const m = getMadridDateTime(f.kickoffUtc, f.matchDate, f.matchTime);
+    const slot = `${m.isoDate} ${m.time}`;
+    slotCounts.set(slot, (slotCounts.get(slot) ?? 0) + 1);
+  }
+
+  let dominantSlot = '';
+  let dominantCount = 0;
+  for (const [slot, count] of slotCounts.entries()) {
+    if (count > dominantCount) {
+      dominantSlot = slot;
+      dominantCount = count;
+    }
+  }
+
+  const threshold = Math.min(roundFixtures.length, 7);
+  if (dominantCount < threshold) return false;
+
+  const fxMadrid = getMadridDateTime(fixture.kickoffUtc, fixture.matchDate, fixture.matchTime);
+  return `${fxMadrid.isoDate} ${fxMadrid.time}` === dominantSlot;
+}
+
 export type FormResult = 'G' | 'E' | 'P';
 
 export function getTeamForm(teamId: string, fixtures: FixtureItem[], limit = 5): FormResult[] {

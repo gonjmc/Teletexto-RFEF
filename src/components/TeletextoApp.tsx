@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FixtureItem, Group10Payload, MatchEventItem } from '@/lib/types';
-import { formatLiveClock, getMadridDateTime, isRoundProvisional } from '@/lib/teletext-format';
+import { formatLiveClock, getMadridDateTime, isFixtureProvisional } from '@/lib/teletext-format';
 import { Page100Index } from './pages/Page100Index';
 import { Page201Results } from './pages/Page201Results';
 import { Page202Standings } from './pages/Page202Standings';
@@ -354,7 +354,7 @@ export function TeletextoApp({ initialData, initialEventsByMatch, initialError }
           events={initialEventsByMatch[activeFixture.id] ?? []}
           hasPreloadedEvents={hasPreloadedEvents}
           currentRound={data.currentRound}
-          isProvisional={isRoundProvisional(activeFixture.round, data.fixtures)}
+          isProvisional={isFixtureProvisional(activeFixture, data.fixtures)}
           onBackToRound={() => goToPage(201)}
           onOpenTeam={openTeam}
         />

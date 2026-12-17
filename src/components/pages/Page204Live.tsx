@@ -7,6 +7,7 @@ import {
   formatTeletextDate,
   getMadridDateTime,
   getRoundPrimaryDate,
+  isFixtureProvisional,
   isRoundProvisional,
 } from '@/lib/teletext-format';
 
@@ -85,6 +86,7 @@ export function Page204Live({ data, onSelectMatch, onRefresh, isRefreshing }: Pr
               <div style={{ marginTop: '4px' }}>
                 {nextFixtures.map((fx, idx) => {
                   const madrid = getMadridDateTime(fx.kickoffUtc, fx.matchDate, fx.matchTime);
+                  const fxProvisional = isFixtureProvisional(fx, data.fixtures);
                   return (
                     <button
                       key={fx.id}
@@ -95,11 +97,11 @@ export function Page204Live({ data, onSelectMatch, onRefresh, isRefreshing }: Pr
                     >
                       <span className="ttx-team-cell">{formatTeamTeletext(fx.homeTeamName, 14)}</span>
                       <span className="ttx-team-cell">{formatTeamTeletext(fx.awayTeamName, 14)}</span>
-                      <span className={`ttx-num ${isNextProvisional ? 'c-magenta' : 'c-green'}`}>
-                        {isNextProvisional ? 'PEND.' : formatShortDate(madrid.isoDate)}
+                      <span className={`ttx-num ${fxProvisional ? 'c-magenta' : 'c-green'}`}>
+                        {fxProvisional ? 'PEND.' : formatShortDate(madrid.isoDate)}
                       </span>
-                      <span className={`ttx-status-cell ${isNextProvisional ? 'c-magenta' : 'c-yellow'}`}>
-                        {isNextProvisional ? 'S/H' : madrid.time}
+                      <span className={`ttx-status-cell ${fxProvisional ? 'c-magenta' : 'c-yellow'}`}>
+                        {fxProvisional ? 'S/H' : madrid.time}
                       </span>
                     </button>
                   );

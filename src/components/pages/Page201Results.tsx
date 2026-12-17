@@ -6,6 +6,7 @@ import {
   formatTeletextDate,
   getMadridDateTime,
   getRoundPrimaryDate,
+  isFixtureProvisional,
   isRoundProvisional,
   normalizeTeamDisplayName,
 } from '@/lib/teletext-format';
@@ -49,13 +50,14 @@ export function Page201Results({ data, round, onSelectMatch, onGoPage }: Props) 
             const rowColor = idx % 2 === 0 ? 'c-white' : 'c-cyan';
             const hasScore = fx.homeScore !== null && fx.awayScore !== null;
             const madrid = getMadridDateTime(fx.kickoffUtc, fx.matchDate, fx.matchTime);
+            const fxProvisional = isFixtureProvisional(fx, data.fixtures);
             const statusText = fx.isLive
               ? fx.minute || 'JUG'
               : fx.status === 'FINISHED'
                 ? 'FIN'
                 : fx.status === 'POSTPONED'
                   ? 'APL'
-                  : provisional
+                  : fxProvisional
                     ? 'S/H'
                     : madrid.time;
 

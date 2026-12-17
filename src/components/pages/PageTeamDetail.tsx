@@ -6,7 +6,7 @@ import {
   formatTeamTeletext,
   getMadridDateTime,
   getTeamForm,
-  isRoundProvisional,
+  isFixtureProvisional,
   normalizeTeamDisplayName,
 } from '@/lib/teletext-format';
 
@@ -147,7 +147,7 @@ export function PageTeamDetail({ data, team, onSelectMatch, onGoPage }: Props) {
             PRÓXIMOS PARTIDOS
           </div>
           {nextMatches.map((fx, idx) => {
-            const prov = isRoundProvisional(fx.round, data.fixtures);
+            const prov = isFixtureProvisional(fx, data.fixtures);
             const madrid = getMadridDateTime(fx.kickoffUtc, fx.matchDate, fx.matchTime);
             return (
               <button

@@ -7,6 +7,7 @@ import {
   formatTeletextDate,
   getMadridDateTime,
   getRoundPrimaryDate,
+  isFixtureProvisional,
   isRoundProvisional,
 } from '@/lib/teletext-format';
 
@@ -21,6 +22,7 @@ export function Page203Upcoming({ data, round, onSelectMatch, onGoPage }: Props)
   const roundFixtures = data.fixtures.filter((f) => f.round === round);
   const posByTeam = new Map(data.standings.map((s) => [s.teamId, s.position]));
   const isProvisionalSchedule = isRoundProvisional(round, data.fixtures);
+  const hasAnyProvisional = roundFixtures.some((fx) => isFixtureProvisional(fx, data.fixtures));
   const primaryDate = isProvisionalSchedule
     ? 'POR CONFIRMAR'
     : formatTeletextDate(getRoundPrimaryDate(roundFixtures));
@@ -50,6 +52,7 @@ export function Page203Upcoming({ data, round, onSelectMatch, onGoPage }: Props)
             const hPos = posByTeam.get(fx.homeTeamId);
             const aPos = posByTeam.get(fx.awayTeamId);
             const madrid = getMadridDateTime(fx.kickoffUtc, fx.matchDate, fx.matchTime);
+            const fxProvisional = isFixtureProvisional(fx, data.fixtures);
             return (
               <button
                 key={fx.id}
@@ -68,11 +71,11 @@ export function Page203Upcoming({ data, round, onSelectMatch, onGoPage }: Props)
                   {aPos ? <span className="c-yellow">{aPos}º </span> : null}
                   {formatTeamTeletext(fx.awayTeamName, 13)}
                 </span>
-                <span className={`ttx-num ${isProvisionalSchedule ? 'c-magenta' : 'c-green'}`}>
-                  {isProvisionalSchedule ? 'PEND.' : formatShortDate(madrid.isoDate)}
+                <span className={`ttx-num ${fxProvisional ? 'c-magenta' : 'c-green'}`}>
+                  {fxProvisional ? 'PEND.' : formatShortDate(madrid.isoDate)}
                 </span>
-                <span className={`ttx-status-cell ${isProvisionalSchedule ? 'c-magenta' : 'c-yellow'}`}>
-                  {isProvisionalSchedule ? 'S/H' : madrid.time}
+                <span className={`ttx-status-cell ${fxProvisional ? 'c-magenta' : 'c-yellow'}`}>
+                  {fxProvisional ? 'S/H' : madrid.time}
                 </span>
               </button>
             );
@@ -83,7 +86,7 @@ export function Page203Upcoming({ data, round, onSelectMatch, onGoPage }: Props)
       <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' }}>
         <div className="ttx-info-strip bg-white c-blue">
           <span>
-            {isProvisionalSchedule
+            {hasAnyProvisional
               ? 'PEND. / S/H = FECHA Y HORA SIN CONFIRMAR EN GOAL API'
               : 'USA SUBPÁGINAS (◄◄ ►►) PARA VER OTRAS JORNADAS'}
           </span>
