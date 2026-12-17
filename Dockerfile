@@ -15,9 +15,12 @@ RUN npm ci --no-audit --no-fund
 
 COPY . .
 
-# Mount GOALAPI_KEY via Docker BuildKit secret so it NEVER persists in layers or docker history
+# Mount GOALAPI_KEY via Docker BuildKit secret so it NEVER persists in layers or docker history.
+# Bust cache per CI run so scheduled builds always fetch fresh GoalAPI fixtures/scores
+# while keeping the preceding `npm ci` layer cached.
+ARG BUILD_CACHE_BUST=1
 RUN --mount=type=secret,id=goalapi_key,required=true \
-    GOALAPI_KEY="$(cat /run/secrets/goalapi_key)" npm run build
+    : "${BUILD_CACHE_BUST}" && GOALAPI_KEY="$(cat /run/secrets/goalapi_key)" npm run build
 
 # -----------------------------------------------------------------------------
 # Stage 2: Hardened static runner (non-root nginx-unprivileged on port 8080)
@@ -25,9 +28,9 @@ RUN --mount=type=secret,id=goalapi_key,required=true \
 FROM nginxinc/nginx-unprivileged:alpine AS runner
 
 # Apply latest Alpine OS security patches (e.g. OpenSSL, brotli, busybox), then drop back to non-root UID 101
-ARG OS_PATCH_CACHE_BUST=1
+ARG BUILD_CACHE_BUST=1
 USER root
-RUN : "${OS_PATCH_CACHE_BUST}" && apk upgrade --no-cache && rm -rf /var/cache/apk/*
+RUN : "${BUILD_CACHE_BUST}" && apk upgrade --no-cache && rm -rf /var/cache/apk/*
 
 # Apply our hardened read-only-compatible nginx configs and copy static output as root:root (read-only for UID 101)
 COPY nginx.conf /etc/nginx/nginx.conf
